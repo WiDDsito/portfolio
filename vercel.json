@@ -1,1 +1,9 @@
-{"framework":"vite","outputDirectory":"dist","cleanUrls":true}
+{
+  "framework": "vite",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/proyectos/masivahome", "destination": "/" },
+    { "source": "/proyectos/alexurresty", "destination": "/" }
+  ]
+}
