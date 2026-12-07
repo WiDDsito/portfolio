@@ -1,7 +1,8 @@
 /* React Bits by David Haz. See LICENSE.md in this directory. */
 'use client';
 
-import { motion, MotionConfig, type Easing, type MotionStyle, type Transition } from 'motion/react';
+import type { Easing, MotionStyle, Transition } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 type Snapshot = Record<string, string | number>;
@@ -35,6 +36,7 @@ type BlurTextProps = {
   color?: string;
   fromColor?: string;
   focusOnHover?: boolean;
+  accentPeriod?: boolean;
 };
 
 interface EffectConfig {
@@ -234,9 +236,10 @@ const BlurText = ({
   loopDelay = 2,
   color,
   fromColor,
-  focusOnHover = false
+  focusOnHover = false,
+  accentPeriod = false
 }: BlurTextProps) => {
-  const ref = useRef<HTMLParagraphElement>(null);
+  const ref = useRef<HTMLSpanElement>(null);
   const [phase, setPhase] = useState<Phase>(() => startPhase(trigger));
   const firstPhase = useRef(phase).current;
   const [focusWord, setFocusWord] = useState(-1);
@@ -306,7 +309,7 @@ const BlurText = ({
     if (!element) return undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && entry.intersectionRatio >= threshold) {
           setPhase(current => (current === 'from' ? 'in' : current));
           observer.disconnect();
         }
@@ -386,17 +389,19 @@ const BlurText = ({
       : pieceStyle;
 
     return (
-      <motion.span
+      <m.span
         aria-hidden="true"
         key={piece.key}
-        className="inline-block will-change-[transform,filter,opacity]"
+        className="inline-block"
         style={style}
         initial={firstPhase === 'rest' ? false : fromSnapshot}
         animate={target}
         transition={transition}
       >
-        {piece.content}
-      </motion.span>
+        {accentPeriod && index === pieces.length - 1 && piece.content.endsWith('.')
+          ? <>{piece.content.slice(0, -1)}<span className="heading-dot">.</span></>
+          : piece.content}
+      </m.span>
     );
   };
 
@@ -411,28 +416,26 @@ const BlurText = ({
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <p
-        ref={ref}
-        className={`blur-text flex flex-wrap ${trigger === 'click' ? 'cursor-pointer' : ''} ${className}`}
-        style={{ color }}
-        onPointerEnter={trigger === 'hover' ? handleEnter : undefined}
-        onClick={trigger === 'click' ? replay : undefined}
-      >
-        <span className="sr-only select-none">{text}</span>
-        {groups.map((indices, w) => (
-          <span
-            key={`word-${w}`}
-            className="inline-flex"
-            style={wordStyle(w)}
-            onPointerEnter={focusOnHover ? () => setFocusWord(w) : undefined}
-            onPointerLeave={focusOnHover ? () => setFocusWord(-1) : undefined}
-          >
-            {indices.map(renderPiece)}
-          </span>
-        ))}
-      </p>
-    </MotionConfig>
+    <span
+      ref={ref}
+      className={`blur-text flex flex-wrap ${trigger === 'click' ? 'cursor-pointer' : ''} ${className}`}
+      style={{ color }}
+      onPointerEnter={trigger === 'hover' ? handleEnter : undefined}
+      onClick={trigger === 'click' ? replay : undefined}
+    >
+      <span className="sr-only select-none">{text}</span>
+      {groups.map((indices, w) => (
+        <span
+          key={`word-${w}`}
+          className="inline-flex"
+          style={wordStyle(w)}
+          onPointerEnter={focusOnHover ? () => setFocusWord(w) : undefined}
+          onPointerLeave={focusOnHover ? () => setFocusWord(-1) : undefined}
+        >
+          {indices.map(renderPiece)}
+        </span>
+      ))}
+    </span>
   );
 };
 

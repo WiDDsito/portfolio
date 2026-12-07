@@ -1,6 +1,8 @@
 import { useState } from "react";
 import AccordionGallery from "@/components/reactbits/AccordionGallery";
 import ProjectModal from "@/components/ProjectModal";
+import Reveal from "@/components/Reveal";
+import SectionTitle from "@/components/SectionTitle";
 import { projects, type ProjectItem } from "@/data/portfolio";
 
 function projectFromLocation() {
@@ -19,11 +21,13 @@ export default function Projects() {
   }
 
   return (
-    <section className="section shell" id="proyectos" tabIndex={-1} aria-labelledby="projects-title">
+    <section className="section shell-wide" id="proyectos" tabIndex={-1} aria-labelledby="projects-title">
       <div className="section-heading">
-        <h2 id="projects-title">Proyectos<span>.</span></h2>
+        <SectionTitle id="projects-title" text="Proyectos" animateBy="letters" />
       </div>
-      <AccordionGallery projects={projects} onSelect={setSelected} />
+      <Reveal delay={0.1}>
+        <AccordionGallery projects={projects} onSelect={setSelected} />
+      </Reveal>
       <ProjectModal project={selected} onClose={closeProject} />
     </section>
   );

@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { LazyMotion, domMax } from "motion/react";
+import * as m from "motion/react-m";
 import { navigation } from "@/data/portfolio";
 import useMediaQuery from "@/hooks/useMediaQuery";
 
 export default function Header() {
   const dialog = useRef<HTMLDialogElement>(null);
   const desktop = useMediaQuery("(min-width: 48rem)");
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [active, setActive] = useState("inicio");
 
   useEffect(() => {
@@ -49,10 +52,19 @@ export default function Header() {
     setActive(id);
   }
 
-  const links = navigation.map(({ id, label }) => (
-    <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}
-      onClick={event => navigate(event, id)}>{label}</a>
-  ));
+  function renderLinks(showIndicator: boolean) {
+    return navigation.map(({ id, label }) => (
+      <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}
+        onClick={event => navigate(event, id)}>
+        {label}
+        {showIndicator && active === id && (reduced
+          ? <span className="nav-active-pill" aria-hidden="true" />
+          : <m.span className="nav-active-pill" aria-hidden="true" layoutId="nav-active-pill"
+              transition={{ layout: { duration: 0.32, ease: [0.16, 1, 0.3, 1] } }} />
+        )}
+      </a>
+    ));
+  }
 
   return (
     <header className="site-header">
@@ -60,7 +72,11 @@ export default function Header() {
       <div className="shell header-row">
         <a className="brand" href="#inicio" aria-current={active === "inicio" ? "location" : undefined}
           onClick={event => navigate(event, "inicio")}>WiDDsito<span>.</span></a>
-        <nav className="desktop-nav" aria-label="Navegación principal">{links}</nav>
+        <LazyMotion features={domMax} strict>
+          <m.nav className="desktop-nav" aria-label="Navegación principal" layoutRoot>
+            {renderLinks(true)}
+          </m.nav>
+        </LazyMotion>
         <button className="menu-trigger" type="button" aria-haspopup="dialog" aria-controls="menu-movil"
           onClick={() => dialog.current?.showModal()}>Menú <span aria-hidden="true">☰</span></button>
       </div>
@@ -70,7 +86,7 @@ export default function Header() {
           <button className="button button-outline" type="button" autoFocus
             onClick={() => dialog.current?.close()}>Cerrar <span aria-hidden="true">×</span></button>
         </div>
-        <nav aria-label="Navegación móvil">{links}</nav>
+        <nav aria-label="Navegación móvil">{renderLinks(false)}</nav>
       </dialog>
     </header>
   );

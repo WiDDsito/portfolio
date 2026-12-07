@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import Reveal from "@/components/Reveal";
 import VisualFallback from "@/components/VisualFallback";
 import { contact, navigation } from "@/data/portfolio";
 import useInView from "@/hooks/useInView";
@@ -23,9 +24,9 @@ export default function Footer() {
           </VisualFallback>
         )}
       </div>
-      <div className="shell footer-content">
+      <div className="shell-wide footer-content">
         <Contact />
-        <div className="footer-links">
+        <Reveal className="footer-links" delay={0.12}>
           <nav aria-labelledby="footer-nav-title">
             <h3 id="footer-nav-title">Navegación</h3>
             {navigation.map(({ id, label }) => <a key={id} href={`#${id}`}>{label}</a>)}
@@ -39,7 +40,7 @@ export default function Footer() {
             <h3>Tecnologías</h3>
             <p>React · TypeScript · Three.js · Tailwind</p>
           </div>
-        </div>
+        </Reveal>
         <div className="footer-meta">
           <small>© {new Date().getFullYear()} Leandro Contreras</small>
           <a href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
